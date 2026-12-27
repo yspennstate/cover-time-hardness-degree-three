@@ -8,4 +8,4 @@ Consider the simple random walk on a finite connected simple graph of maximum de
 
 Paper: [cover-time-hardness-degree-three.pdf](cover-time-hardness-degree-three.pdf)
 
-DOI: [10.5281/zenodo.25672567](https://doi.org/10.5281/zenodo.25672567)
+DOI: [10.5281/zenodo.25672566](https://doi.org/10.5281/zenodo.25672566)
