@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,graphicx,caption}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\captionsetup{hypcap=false,font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\tp}{^{\mathsf T}}
+\newcommand{\sP}{\#\mathrm P}
+\newcommand{\Mk}{\mathcal Z}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\adj}{adj}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Exact cover-time comparison is \#P-hard on graphs of maximum degree three}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider the simple random walk on a finite connected simple graph of maximum degree at most three, started at a specified vertex. We prove that deciding whether its expected cover time is at most a given rational number is $\sP$-hard under deterministic polynomial-time Turing reductions. This answers, for a specified start, the bounded-degree part of a question of Aghazadeh, whose hardness construction has a vertex of unbounded degree. The proof attaches long paths to a subcubic core. The path lengths are varied to read off power sums of quadratic forms in a grounded inverse Laplacian, sorted by the size of the underlying vertex set. A second limit, taken on the recovered numbers and not on the graphs, contracts chains of vertices and allows vertices of large degree in an auxiliary network, from which independent sets are counted.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+\leavevmode\phantomsection\label{def:cover}All graphs in this paper are finite and undirected. Let $H$ be a connected simple graph and $o$ a vertex of $H$. The simple random walk starts at $o$ and at each step moves to a uniformly chosen neighbor. Its cover time is the first time at which every vertex has been visited, the start counting as a visit at time zero. We write $C_H(o)$ for the expectation of the cover time. It is a rational number, and it is zero if $H$ has a single vertex. \phantomsection\label{def:problem}The comparison problem has as input $H$, given by adjacency lists, a vertex $o$, and a nonnegative rational $r$, given by a binary numerator and a positive binary denominator. It asks whether $C_H(o)\le r$.
+
+\leavevmode\phantomsection\label{def:sharp}The class $\sP$ consists of the functions that count the accepting certificates of a polynomial-time verifier. Counting the satisfying assignments of a Boolean formula is $\sP$-complete \cite[Theorem 9.7]{ab}. We call a decision problem \emph{$\sP$-hard} if a deterministic polynomial-time algorithm with an oracle for it can count the satisfying assignments of every Boolean formula.
+
+\subsection*{The question and earlier work}
+Expected cover times can be computed in exponential time by recording the set of visited vertices. Aldous and Fill asked whether they can be calculated deterministically in polynomial time \cite[Open Problem 6.35]{af}, in a discussion of approximation up to a factor $1\pm\varepsilon$ for fixed $\varepsilon$. The complexity of computing the cover time was still described as open in \cite[\S1.1]{ghss}. For exact comparison, Aghazadeh recently proved that the comparison problem is $\sP$-hard under polynomial-time Turing reductions, both for a specified start and for the maximum over all starting vertices \cite[Theorems 1 and 2]{agh}. The graphs constructed there have a vertex adjacent to all others, and every other vertex has degree at most five. Both problems belong to \phantomsection\label{def:upper}$\mathrm P^{\mathrm{NP}^{\mathrm{PP}}}$, the class of problems solvable in deterministic polynomial time with an oracle for $\mathrm{NP}^{\mathrm{PP}}$ \cite[Theorem 3]{agh}. Section 9 of \cite{agh}, after pointing out that the degree of this vertex is unbounded, states:
+\begin{quote}
+``Hardness with every degree bounded and hardness on trees remain natural questions.''
+\end{quote}
+
+\phantomsection\label{def:approx}Approximation behaves differently. Ding, Lee and Peres gave a deterministic polynomial-time algorithm that approximates the maximum over starts of the expected cover time within a constant factor on every graph \cite{dlp}. On graphs of bounded degree whose maximal hitting time is of smaller order than the cover time, a theorem of Ding \cite[Theorem 1.1]{ding} combined with Meka's approximation scheme for suprema of Gaussian processes \cite{meka} gives a deterministic approximation of the same quantity within a factor $1+o(1)$. On trees, Feige and Zeitouni approximate the expected cover time from a given vertex within a factor $1\pm\varepsilon$ in time polynomial in the number of vertices and $1/\varepsilon$ \cite[Theorem 3.4]{fz}. These results concern approximation. The comparison problem above is exact, and our reduction uses the cover time to a precision of polynomially many bits.
+
+\subsection*{Result}
+\begin{theorem}\label{thm:main}
+The comparison problem for connected simple graphs of maximum degree at most three is $\sP$-hard under deterministic polynomial-time Turing reductions. That is, a deterministic polynomial-time algorithm that may ask whether $C_H(o)\le r$, for such graphs $H$, can count the satisfying assignments of any Boolean formula.
+\end{theorem}
+
+This answers the bounded-degree question quoted above for the specified start. The question for trees and the question for the maximum over starting vertices with bounded degrees are not addressed. Theorem~\ref{thm:main} also implies that computing $C_H(o)$ exactly is $\sP$-hard on the same class.
+
+\leavevmode\phantomsection\label{def:degtwo}The bound three cannot be replaced by two unless every function in $\sP$ is computable in polynomial time. A connected simple graph of maximum degree at most two is a path or a cycle. On a cycle with $n$ vertices the set of visited vertices is an arc, and by the gambler's ruin formula an arc of $k<n$ vertices, with the walk at one of its ends, is left after $k$ steps on average. Hence $C_H(o)=\sum_{k=1}^{n-1}k=n(n-1)/2$. On a path with vertices $0,\dots,n-1$ and start $i$, the walk needs $i(n-1-i)$ steps on average to reach an end and then $(n-1)^2$ steps to reach the other one, so $C_H(o)=(n-1)^2+i(n-1-i)$.
+
+\subsection*{Idea of the proof}
+Fix a subcubic graph $B$, the core, with a root $o$ and several other distinct vertices called marks. Attach a path of length $a$ at every mark and a path of length $ab$ at the root. The expected cover time of the resulting graph, divided by $a^2$, extends to a rational function of $x=1/a$ and $y=1/b$. By inclusion--exclusion it is a signed sum of expected hitting times. In the Taylor coefficient of order $j$ in $x$, all terms that require a visit to a given nonempty set of core vertices cancel, as long as $j$ does not exceed the number of marks. The remaining terms have poles at $y=-k$, one for each size $k$ of a set $S$ of marks, and the leading polar coefficient at $y=-k$ is a known multiple of
+\[
+ \sum_{|S|=k}Q(S)^j,
+\]
+where $Q(S)$ is the value at the indicator of $S$ of the quadratic form of the inverse of the Laplacian of $B$ grounded at $o$. Polynomial bounds on denominators and on the radius of analyticity show that these numbers can be computed exactly with polynomially many comparisons (Sections~\ref{sec:paths} and \ref{sec:precision}).
+
+The core is then chosen as follows. Every vertex of an auxiliary network is replaced by a chain of sites joined by paths of length $t$, each site receiving at most one edge of the network. The power sums are computable for every positive integer $t$, and they are rational functions of $t$. Their value at $t=0$, obtained by interpolation, is the corresponding power sum for the auxiliary network, in which every chain is contracted to a point (Section~\ref{sec:chains}). No graph with contracted chains is ever queried. The auxiliary network is chosen so that the first nonvanishing Taylor coefficient of these power sums in an edge weight $z$ records the number of edges induced by vertex sets of a given graph $G$. This yields the number of independent sets of $G$ of each size, and hence the number of satisfying assignments of a formula (Section~\ref{sec:count}).
+
+\section{Pendant paths and the poles of a rational function}\label{sec:paths}
+\leavevmode\phantomsection\label{def:core}A \emph{marked core} $(B,o,\Mk)$ consists of a connected simple graph $B$ of maximum degree at most three, a root $o$, and a set $\Mk$ of $q\ge2$ vertices different from $o$, called marks, such that the root and all marks have degree at most two. Let $N$ be the number of vertices of $B$, let $d_v$ be the degree of $v$ in $B$, and let $d=(d_v)$. \phantomsection\label{def:lap}Let $L$ be the Laplacian of $B$, so that $(Lm)_u=d_um_u-\sum_{v\sim u}m_v$, where $v\sim u$ denotes adjacency. Put $I=V(B)\setminus\{o\}$, where $V(B)$ is the vertex set, and $A=L_{II}$. Here and below, subscripts by sets denote restriction of vectors and matrices. Since $B$ is connected, $A$ is positive definite. \phantomsection\label{def:ones}We write $\ind$ for an all-ones vector of the appropriate dimension, $\ind_X$ for the indicator vector of a set $X$, and $T$ as a superscript for the transpose.
+
+\leavevmode\phantomsection\label{def:moments}For $S\subseteq\Mk$ let $s=\ind_S\in\mathbb R^{V(B)}$, $k=|S|$, and define
+\[
+ Q(S)=s_I\tp A^{-1}s_I,\qquad M_{kj}=\sum_{S\subseteq\Mk,\ |S|=k}Q(S)^j ,
+\]
+with the convention $0^0=1$. Thus $M_{00}=1$ and $M_{0j}=0$ for $j>0$.
+
+\leavevmode\phantomsection\label{def:graph}For positive integers $a,b$ let $H_{a,b}$ be obtained from $B$ by attaching at each mark a new path with $a$ edges and at $o$ a new path with $ab$ edges, all paths being disjoint. The far end of each path is its \emph{tip}. The graph $H_{a,b}$ is connected, simple and of maximum degree at most three. \phantomsection\label{def:F}Put
+\[
+ x=\frac1a,\qquad y=\frac1b,\qquad F(x,y)=x^2\,C_{H_{a,b}}(o).
+\]
+A walk from $o$ that has reached every tip has visited every vertex of every attached path. Hence the cover time is the time at which every vertex of $I$ and every tip have been visited.
+
+\leavevmode\phantomsection\label{def:targets}For a set $C$ of vertices let $\tau_C$ be the first time the walk is in $C$. For any finite family of nonnegative integrable times, the maximum is the alternating sum of the minima over its nonempty subfamilies. We write the set $C$ of targets as
+\[
+ C=U\ \cup\ \{\text{tips of the paths at the marks in }S\}\ \cup\ \{\text{tip at }o\text{ if }\sigma=1\},
+\]
+where $U\subseteq I$, $S\subseteq\Mk$ and $\sigma\in\{0,1\}$. \phantomsection\label{def:h}Let $\E_v$ be expectation for the walk on $H_{a,b}$ started at $v$, and let $h_v=x^2\,\E_v\tau_C$ for $v\in V(B)$. Then
+\begin{equation}\label{eq:ie}
+ F(x,y)=\sum_{U,S,\sigma}{}'\;(-1)^{|U|+|S|+\sigma+1}\,h_o ,
+\end{equation}
+\phantomsection\label{def:hvec}where $h=h^{U,S,\sigma}$ and the prime omits $(U,S,\sigma)=(\varnothing,\varnothing,0)$.
+
+\begin{lemma}[First-step equations]\label{lem:system}
+\leavevmode\phantomsection\label{def:J}Let $J=V(B)\setminus U$, $\Gamma=\diag(s+\sigma y\,\ind_{\{o\}})$, and let $w\in\mathbb R^{V(B)}$ be given by $w_o=(2-\sigma)/y$ and, for $v\ne o$, by $w_v=2\,\ind_{\Mk}(v)-s_v$. Then $h_U=0$ and
+\begin{equation}\label{eq:system}
+ (L_{JJ}+x\,\Gamma_{JJ})\,h_J=x\,(w_J+x\,d_J).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\leavevmode\phantomsection\label{def:m}That $h_U=0$ is clear. Put $m_v=\E_v\tau_C$. Let $u\in J$, and suppose that a path $u=v_0,v_1,\dots,v_\ell$ is attached at $u$. The values $m_i=m_{v_i}$ satisfy $m_{i+1}-2m_i+m_{i-1}=-2$ for $0<i<\ell$. If the tip $v_\ell$ belongs to $C$, then $m_\ell=0$, so $m_i=(1-i/\ell)m_0+i(\ell-i)$. If it does not, then $m_\ell=1+m_{\ell-1}$, so $m_i=m_0+i(2\ell-i)$. Hence
+\[
+ m_1=\Big(1-\frac1\ell\Big)m_0+\ell-1\quad\text{or}\quad m_1=m_0+2\ell-1
+\]
+in the two cases. The degree of $u$ in $H_{a,b}$ is $d_u+1$, and the first-step equation at $u$ reads $(d_u+1)m_u=d_u+1+\sum_{v}m_v+m_1$, the sum being over the neighbors of $u$ in $B$. Since $m_v=0$ on $U$, this becomes
+\[
+ (L_{JJ}m_J)_u+\frac{m_u}{\ell}=d_u+\ell\quad\text{or}\quad (L_{JJ}m_J)_u=d_u+2\ell .
+\]
+At a vertex of $J$ without an attached path the equation is $(L_{JJ}m_J)_u=d_u$. Now multiply by $x^2$. At a mark $\ell=a=1/x$, and at the root $\ell=ab=1/(xy)$. This gives \eqref{eq:system} in every case.
+\end{proof}
+
+\begin{lemma}[No core targets]\label{lem:ratio}
+\leavevmode\phantomsection\label{def:R}Suppose $U=\varnothing$ and $(S,\sigma)\ne(\varnothing,0)$. Let $R_x=(A+x\diag(s_I))^{-1}$ and $g(x)=s_I\tp R_x s_I$. Then, with $k=|S|$,
+\begin{equation}\label{eq:ratio}
+ h_o=\frac{2q-k+(2-\sigma)/y+x\,\ind\tp d-x\,s_I\tp R_x(w_I+x\,d_I)}{k+\sigma y-x\,g(x)} .
+\end{equation}
+The right side is analytic in $x$ near zero.
+\end{lemma}
+\begin{proof}
+Here $J=V(B)$. The rows of $L$ sum to zero, so $L_{Io}=-A\ind$. The rows of \eqref{eq:system} indexed by $I$ can therefore be rearranged as
+\[
+ (A+x\diag(s_I))(h_I-h_o\ind)=x\,(w_I+x\,d_I-h_o s_I),
+\]
+so that $h_I-h_o\ind=xR_x(w_I+x\,d_I-h_os_I)$. Next add all rows of \eqref{eq:system}. Since $\ind\tp L=0$, division by $x$ gives $\ind\tp\Gamma h=\ind\tp w+x\,\ind\tp d$. The left side is $s_I\tp h_I+\sigma y\,h_o$, and $s_I\tp\ind=k$. Also $\ind\tp w=2q-k+(2-\sigma)/y$. Substituting for $h_I$ and solving for $h_o$ gives \eqref{eq:ratio}. At $x=0$ the denominator equals $k+\sigma y>0$.
+\end{proof}
+
+\begin{lemma}[Cancellation]\label{lem:cancel}
+\leavevmode\phantomsection\label{def:coef}For each fixed $y>0$ the function $F(\cdot,y)$ extends analytically to a neighborhood of zero. Let $[x^j]$ denote the Taylor coefficient of order $j$ at zero. For $0\le j\le q$,
+\[
+ [x^j]F(x,y)=\sum_{S,\sigma}{}'\;(-1)^{|S|+\sigma+1}\,[x^j]\,h_o^{\varnothing,S,\sigma},
+\]
+where the prime omits $(S,\sigma)=(\varnothing,0)$.
+\end{lemma}
+\begin{proof}
+For small $x$ and any $y>0$, let $h=h^{U,S,\sigma}$ be given by \eqref{eq:system} if $U\ne\varnothing$ and by \eqref{eq:ratio} if $U=\varnothing$. At $x=1/a$, $y=1/b$ this is the scaled mean time defined above, so \eqref{eq:ie} defines the extension.
+Let $U\ne\varnothing$. Since $B$ is connected, $L_{JJ}$ is positive definite, and near $x=0$
+\[
+ h_J=x\sum_{p\ge0}\big(-x\,L_{JJ}^{-1}\Gamma_{JJ}\big)^p L_{JJ}^{-1}(w_J+x\,d_J).
+\]
+With Lemma~\ref{lem:ratio} this shows that every term of \eqref{eq:ie} is analytic near zero. The entries of $\Gamma$ and of $w$ are affine functions of the $q+1$ numbers $s_v$, $v\in\Mk$, and $\sigma$, each in $\{0,1\}$. Every factor $\Gamma$ comes with a factor $x$, and $w$ comes with a factor $x$. Therefore $[x^j]h_o$ is a polynomial of degree at most $j$ in these $q+1$ variables. If $j\le q$, each of its monomials omits at least one variable, so its sum over all $(S,\sigma)$ with the sign $(-1)^{|S|+\sigma}$ is zero. This applies separately to each nonempty $U$, and only the terms with $U=\varnothing$ remain.
+\end{proof}
+
+\begin{proposition}[Extraction]\label{prop:extract}
+\leavevmode\phantomsection\label{def:P}For $0\le j\le q$ let $f_j(y)=[x^j]F(x,y)$ and
+\[
+ D_j(y)=y^2\prod_{i=1}^q(y+i)^{j+1},\qquad P_j(y)=D_j(y)\,f_j(y).
+\]
+Then $P_j$ is a polynomial of degree at most $2+q(j+1)$, and for $1\le k\le q$
+\begin{equation}\label{eq:extract}
+ P_j(-k)=(-1)^k\Big(2q-k-\frac1k\Big)M_{kj}\;k^2\prod_{1\le i\le q,\ i\ne k}(i-k)^{j+1}.
+\end{equation}
+The factor $2q-k-1/k$ is positive.
+\end{proposition}
+\begin{proof}
+We examine the terms of Lemma~\ref{lem:cancel}. \phantomsection\label{def:n}Write $n(x)$ for the numerator in \eqref{eq:ratio}. It depends on $y$ only through the summand $(2-\sigma)/y$. Expanding the denominator,
+\begin{equation}\label{eq:expand}
+ [x^j]\,h_o=\sum_{p=0}^{j}\frac{[x^{j}]\big(n(x)\,(x\,g(x))^p\big)}{(k+\sigma y)^{p+1}} .
+\end{equation}
+If $\sigma=0$, then $k\ge1$, and \eqref{eq:expand} has at most a simple pole, at $y=0$, and is bounded at infinity. If $\sigma=1$ and $k=0$, then $g=0$ and $h_o=(2q+1/y+x\,\ind\tp d)/y$, with a pole of order at most two at $y=0$ and no other pole. It vanishes at infinity. If $\sigma=1$ and $k\ge1$, then \eqref{eq:expand} has a pole of order at most one at $y=0$, a pole of order at most $j+1$ at $y=-k$, and no other pole, and it vanishes at infinity. Consequently $P_j$ is a polynomial, and since $f_j$ is bounded at infinity, $\deg P_j\le\deg D_j=2+q(j+1)$.
+
+At $y=-k$ with $k\ge1$, only the terms with $\sigma=1$ and $|S|=k$ have a pole. In such a term the order $j+1$ comes only from $p=j$, where the numerator is
+\[
+ [x^0]\big(n(x)\,g(x)^j\big)=\Big(2q-k+\frac1y\Big)Q(S)^j .
+\]
+Hence $(y+k)^{j+1}[x^j]h_o\to(2q-k-1/k)\,Q(S)^j$ as $y\to-k$. The sign of this term in \eqref{eq:ie} is $(-1)^{k+2}=(-1)^k$. Summing over $S$ and multiplying by the value of $D_j(y)/(y+k)^{j+1}$ at $y=-k$ gives \eqref{eq:extract}. Finally $2q-k-1/k\ge q-1/q>0$.
+\end{proof}
+
+\section{Exact recovery from comparisons}\label{sec:precision}
+\begin{lemma}\label{lem:precision}
+Given a marked core with $N$ vertices and an oracle for the comparison problem on graphs of maximum degree at most three, all numbers $M_{kj}$ with $0\le k,j\le q$ can be computed exactly in time polynomial in $N$.
+\end{lemma}
+\begin{proof}
+The values for $k=0$ are known. By Proposition~\ref{prop:extract} it suffices to find the polynomials $P_j$, and since $\deg P_j\le2+q(q+1)$ it suffices to know $f_j(1/b)$ exactly for $b=1,\dots,q(q+1)+3$. Fix such a $b$.
+
+\smallskip\noindent\emph{A common denominator.}\phantomsection\label{def:E} The matrix $A$ has integer entries and $\det A$ is a positive integer. Put
+\[
+ E=(\det A)^q\prod_{i=1}^q\big(i(bi+1)\big)^{q+1}.
+\]
+We claim that $E f_j(1/b)$ is an integer for $j\le q$. Expand $R_x=\sum_{p\ge0}\big(-x\,A^{-1}\diag(s_I)\big)^pA^{-1}$. By the adjugate formula the coefficient of $x^p$ in $xR_x$, $p\ge1$, has entries in $(\det A)^{-p}\mathbb Z$. At $y=1/b$ all other data in $n(x)$ and $g(x)$ are integers. Hence $[x^j]\big(n(x)(xg(x))^p\big)$ lies in $(\det A)^{-j}\mathbb Z$ for every $p$. In \eqref{eq:expand} the factor $(k+\sigma/b)^{-(p+1)}$ equals $k^{-(p+1)}$ if $\sigma=0$, equals $b^{p+1}/(bk+1)^{p+1}$ if $\sigma=1$ and $k\ge1$, and is an integer if $k=0$. Since $p\le j\le q$, this proves the claim.
+
+\smallskip\noindent\emph{A uniform bound.}\phantomsection\label{def:rho} Let
+\[
+ \rho=16N^3,\qquad \Phi=2^{2N+1}\cdot100\,b^2N^4 .
+\]
+We show that $F(x,1/b)$, defined by \eqref{eq:ie}, is analytic with $|F|\le\Phi$ on the complex disc $|x|\le1/\rho$. Let $U$ be any nonempty set of vertices of $B$ and let $v$ be a real function on $V(B)$ vanishing on $U$. Joining a vertex to $U$ by a path and using the Cauchy--Schwarz inequality shows that each $v_i^2$ is at most $N$ times $v\tp Lv$. Hence $|v|^2\le N^2\,v\tp Lv$, where $|\cdot|$ is the Euclidean norm, so every grounded inverse Laplacian of $B$ has operator norm at most $N^2$. Since $\Gamma$ has entries in $[0,1]$, the Neumann series shows that $(L_{JJ}+x\Gamma_{JJ})^{-1}$, for $U\ne\varnothing$, and $R_x$ have norm at most $2N^2$. Moreover $|w+x\,d|\le5b\sqrt N$.
+
+For $U\ne\varnothing$, \eqref{eq:system} gives $|h_o|\le\rho^{-1}\cdot2N^2\cdot5b\sqrt N\le b$. For $U=\varnothing$ we use \eqref{eq:ratio}. First, $|x\,g(x)|\le\rho^{-1}\cdot N\cdot2N^2=1/8$. Hence the modulus of the denominator is at least $7/8$ if $k\ge1$, and it equals $1/b$ if $k=0$. The numerator has modulus at most $2N+3b+1$. So $|h_o|\le100\,b^2N^4$ in all cases. There are at most $2^{2N}$ terms in \eqref{eq:ie}, which proves the bound. By Cauchy's estimate,
+\begin{equation}\label{eq:cauchy}
+ \big|[x^p]F(x,1/b)\big|\le\Phi\rho^p\qquad(p\ge0).
+\end{equation}
+
+\smallskip\noindent\emph{Interpolation in $x$.}\phantomsection\label{def:nodes} Choose the integers
+\[
+ \nu=2q+\lceil\log_2(16\,\Phi E)\rceil,\qquad \mu=(16\rho\nu^2)^2,\qquad \mathsf W=\nu(2\nu^2)^\nu\mu^q,
+\]
+and the nodes $x_i=1/(\mu i)$, $1\le i\le\nu$. These nodes correspond to the graphs $H_{\mu i,b}$. For $j\le q$ consider the coefficient of $x^j$ in the polynomial of degree less than $\nu$ interpolating given data at the nodes. We first show that the sum of the absolute values of the weights of the data in this coefficient is at most $\mathsf W$. The weight of the datum at $x_i$ is the coefficient of $x^j$ in $\prod_{l\ne i}(x-x_l)/(x_i-x_l)$. Here $|x_i-x_l|=|l-i|/(\mu il)\ge1/(\mu\nu^2)$, and the coefficient of $x^j$ in $\prod_{l\ne i}(x-x_l)$ has modulus at most $2^{\nu-1}\mu^{-(\nu-1-j)}$. So each weight has modulus at most $(2\nu^2)^{\nu-1}\mu^j$, which proves the assertion.
+
+Write $F(\cdot,1/b)$ as its Taylor polynomial of degree less than $\nu$ plus a remainder. Interpolation reproduces the polynomial exactly. By \eqref{eq:cauchy} the remainder at each node has modulus at most $2\Phi(\rho/\mu)^\nu$. Since $\nu\ge2q$ and $\nu\le2^\nu$, the resulting error in the coefficient of $x^j$ is at most
+\[
+ 2\Phi\,\mathsf W\Big(\frac{\rho}{\mu}\Big)^{\nu}=2\Phi\nu\,(2\nu^2\rho)^\nu\mu^{q-\nu}
+ \le 2\Phi\nu\Big(\frac{2\nu^2\rho}{\sqrt\mu}\Big)^{\nu}=2\Phi\nu\,8^{-\nu}\le2\Phi\,4^{-\nu}\le\frac1{8E},
+\]
+because $4^\nu\ge2^\nu\ge16\,\Phi E$.
+
+\smallskip\noindent\emph{The data.} Approximate each $C_{H_{\mu i,b}}(o)$ with absolute error at most $1/(8\mathsf WE)$ and multiply by $x_i^2\le1$. This changes the interpolated coefficient by at most $1/(8E)$. The total error in $f_j(1/b)$ is then at most $1/(4E)$, so $Ef_j(1/b)$ is the integer nearest to $E$ times the computed number.
+
+It remains to obtain the approximations. \phantomsection\label{def:nH}Let $H$ have $n_H$ vertices. From any vertex, the walk follows a given closed walk of length at most $2n_H$ around a spanning tree, and thereby covers $H$, with probability at least $3^{-2n_H}$. Considering successive blocks of $2n_H$ steps gives $C_H(o)\le2n_H3^{2n_H}$. Bisection of the interval $[0,2n_H3^{2n_H}]$, using $O(n_H+\log(\mathsf WE))$ comparisons with dyadic thresholds of that bit length, gives the required accuracy. Here a positive answer makes the midpoint the new upper end and a negative answer makes it the new lower end.
+
+\smallskip\noindent\emph{Running time.} We have $b\le q(q+1)+3$ and, by Hadamard's inequality, $\det A\le3^{N}$. Hence $\log\Phi=O(N)$ and $\log E=O(N^2\log N)$, so that $\nu$ and $\mu$ are bounded by polynomials in $N$. It is the values of $b$, $\nu$ and $\mu$, not only their bit lengths, that are polynomial, so every graph $H_{\mu i,b}$, with at most $N+(q+b)\mu i$ vertices, has polynomial size. Also $\log\mathsf W$ is polynomially bounded. Therefore there are polynomially many queries, and both interpolations, in $x$ and in $y$, involve rationals of polynomial bit length.
+\end{proof}
+
+\section{Chains and their contraction}\label{sec:chains}
+\leavevmode\phantomsection\label{def:G}Let $G$ be a simple graph with $n\ge1$ vertices and $m$ edges, with adjacency matrix $A_G$, and let $\deg_G(i)$ be the degree of $i$. Put
+\[
+ K=n\,\Id-A_G,\qquad\Lambda_z=\Id+zK,\qquad Q_z(T)=\ind_T\tp\Lambda_z^{-1}\ind_T\qquad(T\subseteq V(G)),
+\]
+where $\Id$ is the identity matrix and $z\ge0$. Define
+\[
+ \Theta_{kj}(z)=\sum_{T\subseteq V(G),\ |T|=k}Q_z(T)^j .
+\]
+
+\begin{proposition}\label{prop:chains}
+Let $z=1/\ell$ with $\ell$ a positive integer. With an oracle as in Lemma~\ref{lem:precision}, the numbers $\Theta_{kj}(z)$, $0\le k\le n$, $0\le j\le m$, can be computed in time polynomial in $n+\ell$.
+\end{proposition}
+\begin{proof}
+\phantomsection\label{def:network}Let $\widehat G$ be the following network with conductances. Its vertices are those of $G$ and one further vertex $*$, the ground. Each vertex $i$ of $G$ is joined to $*$ by an edge of conductance $1$ and by $n-\deg_G(i)$ edges of conductance $z$, and each edge of $G$ is an edge of conductance $z$. Parallel edges are allowed here. The Laplacian of $\widehat G$ grounded at $*$ has diagonal entries $1+zn$ and entry $-z$ for each edge of $G$, so it equals $\Lambda_z$.
+
+\leavevmode\phantomsection\label{def:Bt}Put $q=n+m+2$, and let $t$ be a positive integer. We define a marked core $(B_t,o,\Mk)$. For each vertex $\alpha$ of $\widehat G$ take a set of \emph{sites}: one for each end at $\alpha$ of an edge of $\widehat G$; in addition one \emph{mark site} if $\alpha$ is a vertex of $G$; and if $\alpha=*$, a root site $o$ and $q-n=m+2$ mark sites. Arrange the sites of $\alpha$ in a row and join consecutive ones by paths of length $t$; this is the \emph{chain} of $\alpha$. For each edge of $\widehat G$ join its two end sites by a path of length $1$ if its conductance is $1$, and of length $\ell$ if it is $z$. The interiors of all paths are new and disjoint. The set $\Mk$ consists of the $q$ mark sites. The graph $B_t$ is connected and simple, since different edges of $\widehat G$ use different sites. A site has at most two neighbors along its chain and at most one edge of $\widehat G$, and mark sites and $o$ have none of the latter. So $(B_t,o,\Mk)$ is a marked core. Its number of vertices is polynomial in $n$, $t$ and $\ell$.
+
+\leavevmode\phantomsection\label{def:Y}Let $\kappa=2n^2+3n-m+2$ be the number of sites other than $o$. For $S\subseteq\Mk$ let $\chi_S\in\{0,1\}^\kappa$ be the indicator of $S$ on these sites. Let $A$ now be the grounded Laplacian of $B_t$. For a positive definite matrix $X$ and a vector $f$ one has
+\begin{equation}\label{eq:var}
+ f\tp X^{-1}f=\max_v\big(2f\tp v-v\tp Xv\big).
+\end{equation}
+\phantomsection\label{def:contract}Apply this to $s_I\tp A^{-1}s_I$, where $s_I$ vanishes at all interior points of paths. Maximizing first over the values at interior points, with the values at sites fixed, replaces a path of length $\lambda$ by the conductance $1/\lambda$ between its ends, because the least sum of squared increments along the path is the squared difference of the end values divided by $\lambda$. Therefore $s_I\tp A^{-1}s_I=\chi_S\tp Y(t)^{-1}\chi_S$, where
+\[
+ Y(t)=Y_0+t^{-1}Y_1
+\]
+is the site Laplacian grounded at $o$, the matrix $Y_0$ coming from the edges of $\widehat G$ and $Y_1$ from the chains with unit conductances. Both are positive semidefinite. Consequently the moments of $B_t$ are
+\[
+ M_{kj}(B_t)=\sum_{S\subseteq\Mk,\ |S|=k}\big(\chi_S\tp Y(t)^{-1}\chi_S\big)^j .
+\]
+The formula defines $M_{kj}(B_t)$ for all real $t>0$.
+
+\smallskip\noindent\emph{The limit $t\downarrow0$.}\phantomsection\label{def:limit} For $0<t\le1$ we have $v\tp Y(t)v\ge v\tp Y(1)v$, and $Y(1)$ is positive definite by connectivity. Let $f=\chi_S$ and let $v_t=Y(t)^{-1}f$ be the maximizer in \eqref{eq:var}. The maximum equals $f\tp v_t=v_t\tp Y(t)v_t$. Hence $v_t\tp Y(1)v_t\le f\tp v_t$, so $v_t$ remains bounded, and then $t^{-1}v_t\tp Y_1v_t\le f\tp v_t$ is bounded. Every limit point $v_*$ of $v_t$ therefore satisfies $v_*\tp Y_1v_*=0$: it is constant on every chain, and zero on the chain of $*$, which contains $o$. Let $\mathsf m$ be the maximum of $2f\tp v-v\tp Y_0v$ over all vectors with these two properties. Such vectors are admissible in \eqref{eq:var} for every $t$ with no contribution from $Y_1$, so $f\tp Y(t)^{-1}f\ge\mathsf m$. On the other hand $f\tp Y(t)^{-1}f\le2f\tp v_t-v_t\tp Y_0v_t$, whose limit points are at most $\mathsf m$. Hence $f\tp Y(t)^{-1}f\to\mathsf m$.
+
+\leavevmode\phantomsection\label{def:phi}A vector with the two properties is given by a function $\varphi$ on $V(G)$, its values on the chains. For it, $v\tp Y_0v=\varphi\tp\Lambda_z\varphi$ and $f\tp v=\ind_T\tp\varphi$, where $T$ is the set of vertices of $G$ whose mark site lies in $S$. The mark sites on the chain of $*$ contribute nothing. By \eqref{eq:var}, $\mathsf m=Q_z(T)$. A set $S$ with $|S|=k$ consists of the $i$ mark sites of a set $T$ with $|T|=i$ and of $k-i$ of the $q-n$ sites on the chain of $*$. Hence, for $0\le k\le n$,
+\begin{equation}\label{eq:triangle}
+ \lim_{t\downarrow0}M_{kj}(B_t)=\sum_{i=0}^{k}\binom{q-n}{k-i}\,\Theta_{ij}(z).
+\end{equation}
+The coefficient of $\Theta_{kj}(z)$ is one, so \eqref{eq:triangle} determines the $\Theta_{kj}(z)$ successively in $k$.
+
+\smallskip\noindent\emph{Computing the limit.}\phantomsection\label{def:delta} Let $\delta(t)=\det(tY_0+Y_1)$, a polynomial of degree at most $\kappa$ which is positive for $t>0$. Since $Y(t)^{-1}=t\,\adj(tY_0+Y_1)/\delta(t)$, where $\adj$ is the adjugate,
+\[
+ \Xi_{kj}(t)=\delta(t)^jM_{kj}(B_t)=\sum_{|S|=k}\big(t\,\chi_S\tp\adj(tY_0+Y_1)\,\chi_S\big)^j
+\]
+is a polynomial of degree at most $\kappa j$. Compute $M_{kj}(B_t)$ by Lemma~\ref{lem:precision} and $\delta(t)$ by elimination at $t=1,\dots,\kappa j+1$, and interpolate $\Xi_{kj}$ and $\delta^j$. Let $t^\beta$ be the lowest power occurring in $\delta^j$. Since $\Xi_{kj}/\delta^j$ has a finite limit at zero, $\Xi_{kj}$ has no terms of degree less than $\beta$, and the limit is the ratio of the coefficients of $t^\beta$ in $\Xi_{kj}$ and in $\delta^j$.
+
+Here $j\le m\le q$ and $k\le n\le q$, so Lemma~\ref{lem:precision} applies. All values of $t$ used are bounded by a polynomial in $n$. The matrix $\ell\,(tY_0+Y_1)$ has integer entries, so the determinants and all interpolations have polynomial bit cost, as does the solution of the triangular system \eqref{eq:triangle}.
+\end{proof}
+
+\section{Independent sets and the proof of the theorem}\label{sec:count}
+\begin{proposition}\label{prop:indep}
+With an oracle as in Lemma~\ref{lem:precision}, the number of independent sets of each size in a simple graph $G$ with $n$ vertices can be computed in time polynomial in $n$.
+\end{proposition}
+\begin{proof}
+\phantomsection\label{def:centered}Keep the notation of Section~\ref{sec:chains} and put $\Delta(z)=\det\Lambda_z$. For $0\le k\le n$ and $0\le l\le m$ let
+\[
+ Z_{kl}(z)=\Delta(z)^l\sum_{|T|=k}\big(Q_z(T)-k\big)^l=\Delta(z)^l\sum_{j=0}^l\binom lj(-k)^{l-j}\,\Theta_{kj}(z).
+\]
+By the adjugate formula, $\Delta(z)\big(Q_z(T)-k\big)$ is a polynomial in $z$ of degree at most $n$. So $Z_{kl}$ is a polynomial of degree at most $nl$. Evaluate the right-hand expression at $z=1/\ell$, $\ell=1,\dots,nm+1$, using Proposition~\ref{prop:chains} and elimination, and interpolate.
+
+\leavevmode\phantomsection\label{def:edges}Let $e(T)$ be the number of edges of $G$ with both ends in $T$. Since $\Lambda_z^{-1}=\Id-zK+O(z^2)$ as $z\to0$, and $\ind_T\tp K\ind_T=nk-2e(T)$ for $|T|=k$,
+\[
+ Q_z(T)=k+z\big(2e(T)-nk\big)+O(z^2).
+\]
+As $\Delta(0)=1$, the coefficient of $z^l$ in $Z_{kl}$, denoted $[z^l]Z_{kl}$, is
+\[
+ [z^l]\,Z_{kl}=\sum_{|T|=k}\big(2e(T)-nk\big)^l .
+\]
+\phantomsection\label{def:psi}Now let
+\[
+ \psi_k(X)=\prod_{i=1}^m\Big(1-\frac{X+nk}{2i}\Big),
+\]
+with $\psi_k=1$ if $m=0$. At $X=2e-nk$ with an integer $0\le e\le m$, the polynomial $\psi_k$ equals $\prod_{i=1}^m(1-e/i)$, which is $1$ if $e=0$ and $0$ otherwise. Hence the number of independent sets of size $k$ is
+\[
+ \sum_{|T|=k}\psi_k\big(2e(T)-nk\big)=\sum_{l=0}^m\big([X^l]\,\psi_k(X)\big)\big([z^l]\,Z_{kl}\big),
+\]
+where $[X^l]$ and $[z^l]$ denote coefficients. All the numbers involved have polynomial bit length.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\phantomsection\label{def:formula}Every graph submitted to the oracle in the proofs above is some $H_{a,b}$, connected, simple and of maximum degree at most three, with its root as starting vertex and a nonnegative dyadic threshold. By Proposition~\ref{prop:indep} it remains to reduce the counting of satisfying assignments to the counting of independent sets of a given size. This is standard; we recall a construction.
+
+Write the formula as a circuit with gates of fan-in at most two. Take one Boolean variable for each input and one for each gate output. Impose the following constraints: each gate's truth table; the value true at the final output; and, for each input variable, a constraint on that variable alone allowing both values. The assignments of all variables satisfying the constraints correspond bijectively to the satisfying assignments of the formula. Now form a graph with one vertex for each pair consisting of a constraint and an assignment of its variables that it allows. Join two vertices if they belong to the same constraint, or if their assignments disagree on a common variable. Each constraint contributes at most eight vertices. \phantomsection\label{def:c}If there are $c$ constraints, an independent set of size $c$ chooses exactly one allowed assignment for each constraint, consistently; since every variable occurs in some constraint, this is the same as an assignment of all variables satisfying all constraints. Hence the number of independent sets of size $c$ equals the number of satisfying assignments of the formula. A formula without inputs is evaluated directly.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+\emph{Trees.} Is the comparison problem $\sP$-hard on trees, or on trees of maximum degree three? The cores used here contain cycles. By \cite[Theorem 3.4]{fz} the expected cover time of a tree can be approximated deterministically in time polynomial in its size and in the inverse of the relative error. So, unless every function in $\sP$ is computable in polynomial time, a hardness proof for trees must use thresholds that such an approximation with inverse polynomial error cannot decide.
+
+\emph{The maximum over starting vertices.} Is the comparison of $\max_oC_H(o)$ with a threshold $\sP$-hard on graphs of bounded degree? The construction of \cite[Theorem 2]{agh} uses a vertex of unbounded degree.
+
+\emph{Restricted graph classes.} Does hardness persist for cubic graphs, or for planar graphs of bounded degree? The graphs in our reduction have vertices of degrees one, two and three, and we have not made them planar.
+
+\emph{The exact complexity.} \phantomsection\label{def:classC}Let $\mathcal C$ be the comparison problem for graphs of maximum degree at most three. Theorem~\ref{thm:main} and \cite[Theorem 3]{agh} give
+\[
+ \mathrm P^{\sP}\subseteq\mathrm P^{\mathcal C}\subseteq\mathrm P^{\mathrm{NP}^{\mathrm{PP}}}.
+\]
+The gap remains, as does the question of hardness under many-one reductions.
+
+\section*{Code and data availability}
+The accompanying program \texttt{code/check.py} uses only the Python standard library and exact rational arithmetic. Run \texttt{python3 check.py walk} and \texttt{python3 check.py count} from the directory \texttt{code/}. The first compares the expansion \eqref{eq:ie} with a direct computation of expected cover times over visited sets on small graphs $H_{a,b}$, and carries out the recovery of Lemma~\ref{lem:precision} for one core with two marks, with the long paths represented by the equations of Lemma~\ref{lem:system}. The second tests the contraction of Section~\ref{sec:chains} on three small graphs, the recovery of independent-set counts from matrix computations for all graphs with at most four vertices, and the constraint graph of Section~\ref{sec:count} on small circuits. The proofs do not depend on these computations.
+
+\par\begingroup\raggedright The source of this paper and the program are at \url{https://github.com/yspennstate/cover-time-hardness-degree-three}. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo}.\par\endgroup
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex contributed the mathematical arguments and the first draft. Claude Sonnet 5.6 (Anthropic) re-derived the proofs in a separate session, checked the references and prepared the final text. Before that text was written, another Claude Sonnet 5.6 session had read the first draft critically. The proofs have no formal certification.
+
+The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{agh} R. Aghazadeh. How hard is it to compute cover time? \arx{2610.38998v2}, 2026.
+\bibitem{af} D. Aldous and J. A. Fill. \emph{Reversible Markov Chains and Random Walks on Graphs}. Unfinished monograph, 2002; recompiled 2014. \url{https://www.stat.berkeley.edu/~aldous/RWG/book.pdf}.
+\bibitem{ab} S. Arora and B. Barak. \emph{Computational Complexity: A Modern Approach}. Internet draft, January 2007. \url{https://theory.cs.princeton.edu/complexity/book.pdf}.
+\bibitem{ding} J. Ding. Asymptotics of cover times via Gaussian free fields: bounded-degree graphs and general trees. \emph{Ann. Probab.} 42 (2014), 464--496. \arx{1103.4402}.
+\bibitem{dlp} J. Ding, J. R. Lee and Y. Peres. Cover times, blanket times, and majorizing measures. \emph{Ann. of Math.} 175 (2012), 1409--1471. \arx{1004.4371}.
+\bibitem{fz} U. Feige and O. Zeitouni. Deterministic approximation for the cover time of trees. \arx{0909.2005}.
+\bibitem{ghss} A. Georgakopoulos, J. Haslegrave, T. Sauerwald and J. Sylvester. The power of two choices for random walks. \emph{Combin. Probab. Comput.} 31 (2022), 73--100. \arx{1911.05170}.
+\bibitem{meka} R. Meka. A polynomial time approximation scheme for computing the supremum of Gaussian processes. \emph{Ann. Appl. Probab.} 25 (2015), 465--476. \arx{1202.4970}.
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{sec:notation}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.17}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol or convention & Meaning & Section & Definition\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$H$, $o$ & Connected simple graph walked on and the starting vertex of the walk. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:cover]{p.~\pageref*{def:cover}}}\\[5pt]
+$C_H(o)$ & Expected number of steps to visit every vertex of $H$ from $o$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:cover]{p.~\pageref*{def:cover}}}\\[5pt]
+Comparison problem, $r$ & Deciding $C_H(o)\le r$ for a rational threshold $r$. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:problem]{p.~\pageref*{def:problem}}}\\[5pt]
+$\sP$, $\sP$-hard & Counting class, and hardness under deterministic polynomial-time Turing reductions. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:sharp]{p.~\pageref*{def:sharp}}}\\[5pt]
+$\mathrm P^{\mathrm{NP}^{\mathrm{PP}}}$ & Problems solvable in deterministic polynomial time with an oracle for the class in the exponent. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:upper]{p.~\pageref*{def:upper}}}\\[5pt]
+$\varepsilon$, $o(1)$ & Relative error of an approximation and a factor tending to zero. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:approx]{p.~\pageref*{def:approx}}}\\[5pt]
+$n$, $i$, $k$ (cycle and path) & Number of vertices, starting position on the path and size of the visited arc. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[def:degtwo]{p.~\pageref*{def:degtwo}}}\\[5pt]
+$(B,o,\Mk)$ & Marked core: a connected graph, its root and its set of marks. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:core]{p.~\pageref*{def:core}}}\\[5pt]
+$q$, $N$ & Number of marks and number of vertices of the core. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:core]{p.~\pageref*{def:core}}}\\[5pt]
+$d_v$, $d$ & Degree of $v$ in the core and the vector of degrees. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:core]{p.~\pageref*{def:core}}}\\[5pt]
+$L$, $v\sim u$ & Laplacian of the core and adjacency of vertices. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:lap]{p.~\pageref*{def:lap}}}\\[5pt]
+$V(B)$, $I$, $A$ & Vertex set of the core, the vertices other than the root and the Laplacian restricted to them. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:lap]{p.~\pageref*{def:lap}}}\\[5pt]
+Subscripts by sets & Restriction of a vector or matrix to the indicated indices. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:lap]{p.~\pageref*{def:lap}}}\\[5pt]
+$\ind$, $\ind_X$, superscript $T$ & All-ones vector, indicator vector of a set, and transpose. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:ones]{p.~\pageref*{def:ones}}}\\[5pt]
+$S$, $s$, $k$ & Set of marks, its indicator on the core and its size. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:moments]{p.~\pageref*{def:moments}}}\\[5pt]
+$Q(S)$, $M_{kj}$, $j$, $0^0=1$ & Quadratic form of the grounded inverse, the sum of its $j$th powers over mark sets of size $k$, the order $j$ and the convention for a zeroth power. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:moments]{p.~\pageref*{def:moments}}}\\[5pt]
+$a$, $b$, $H_{a,b}$, tip & Path length, multiplier for the root path, the core with its attached paths, and the far end of a path. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:graph]{p.~\pageref*{def:graph}}}\\[5pt]
+$x$, $y$, $F(x,y)$ & Reciprocals $1/a$, $1/b$, and the expected cover time scaled by $x^2$. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:F]{p.~\pageref*{def:F}}}\\[5pt]
+$C$, $\tau_C$ & Set of target vertices and the first time it is reached. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:targets]{p.~\pageref*{def:targets}}}\\[5pt]
+$U$, $\sigma$ & Targets in the core and the indicator that the root tip is a target. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:targets]{p.~\pageref*{def:targets}}}\\[5pt]
+$\E_v$, $h_v$, $h_o$ & Expectation from a starting vertex, and the mean time to reach the targets from $v$ or from the root, scaled by $x^2$. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:h]{p.~\pageref*{def:h}}}\\[5pt]
+$h$, $h^{U,S,\sigma}$ & Vector of the scaled mean times, with the target set written as a superscript when needed. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:hvec]{p.~\pageref*{def:hvec}}}\\[5pt]
+Primed sum & Sum omitting the empty set of targets. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:hvec]{p.~\pageref*{def:hvec}}}\\[5pt]
+$J$, $\Gamma$, $w$ & Core vertices not in $U$, diagonal matrix of the path terms and source vector. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:J]{p.~\pageref*{def:J}}}\\[5pt]
+$\mathbb R$, $\mathbb R^{V(B)}$, $\diag$ & Real numbers, real vectors indexed by the core vertices, and a diagonal matrix. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:J]{p.~\pageref*{def:J}}}\\[5pt]
+$m_v$, $m_i$, $\ell$, $v_0,\dots,v_\ell$ (in \S\ref*{sec:paths}) & Unscaled mean times to reach the targets, the length of an attached path and its vertices. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:m]{p.~\pageref*{def:m}}}\\[5pt]
+$R_x$, $g(x)$ & Perturbed grounded inverse and its quadratic form at $s_I$. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:R]{p.~\pageref*{def:R}}}\\[5pt]
+$[x^j]$ & Taylor coefficient of order $j$ at zero. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:coef]{p.~\pageref*{def:coef}}}\\[5pt]
+$f_j$, $D_j$, $P_j$ & Taylor coefficient of $F$, the polynomial clearing its poles, and their product. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\[5pt]
+$n(x)$ & Numerator of the ratio formula for $h_o$. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[def:n]{p.~\pageref*{def:n}}}\\[5pt]
+$p$ & Summation index for powers of $x$. & \hyperref[sec:paths]{\S\ref*{sec:paths}} & \mbox{\hyperref[eq:expand]{p.~\pageref*{eq:expand}}}\\[5pt]
+$E$ & Common denominator of the values $f_j(1/b)$. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:E]{p.~\pageref*{def:E}}}\\[5pt]
+$\mathbb Z$, $\det$ & Integers and determinant of a matrix. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:E]{p.~\pageref*{def:E}}}\\[5pt]
+$\rho$, $\Phi$ & Reciprocal radius of the disc of analyticity and bound for $|F|$ on it. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:rho]{p.~\pageref*{def:rho}}}\\[5pt]
+$|v|$ & Euclidean norm of a vector (for a set, $|\cdot|$ is its size). & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:rho]{p.~\pageref*{def:rho}}}\\[5pt]
+$\lceil\cdot\rceil$, $\log_2$ & Rounding up and the logarithm to base two. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:nodes]{p.~\pageref*{def:nodes}}}\\[5pt]
+$n_H$ & Number of vertices of a queried graph. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:nH]{p.~\pageref*{def:nH}}}\\[5pt]
+$\log$, $O(\cdot)$ & Logarithm and a bound up to a constant factor. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:nH]{p.~\pageref*{def:nH}}}\\[5pt]
+$\nu$, $\mu$, $x_i$ & Number of interpolation nodes, length multiplier and the nodes. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:nodes]{p.~\pageref*{def:nodes}}}\\[5pt]
+$\mathsf W$ & Bound on the total weight of the data in an interpolated coefficient. & \hyperref[sec:precision]{\S\ref*{sec:precision}} & \mbox{\hyperref[def:nodes]{p.~\pageref*{def:nodes}}}\\[5pt]
+$G$, $n$, $m$, $A_G$, $\deg_G$ & Graph whose sets are counted, its numbers of vertices and edges, adjacency matrix and degrees. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[5pt]
+$\Id$, $K$, $z$, $\Lambda_z$ & Identity, the matrix $n\,\Id-A_G$, edge weight and the matrix $\Id+zK$. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[5pt]
+$T$, $Q_z(T)$, $\Theta_{kj}(z)$ & Vertex set of $G$, its quadratic form and the power sums over sets of size $k$. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[5pt]
+$\ell$ (after \S\ref*{sec:paths}) & The positive integer $1/z$, used as a path length. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[prop:chains]{p.~\pageref*{prop:chains}}}\\[5pt]
+$\widehat G$, $*$ & Auxiliary network with conductances and its ground vertex. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:network]{p.~\pageref*{def:network}}}\\[5pt]
+$f$, $X$ in \eqref{eq:var} & A vector and a positive definite matrix in the variational formula. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[eq:var]{p.~\pageref*{eq:var}}}\\[5pt]
+$\lambda$ & Length of a path to be contracted. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:contract]{p.~\pageref*{def:contract}}}\\[5pt]
+$\alpha$, $B_t$, $t$, site, chain & Vertex of the network, the core built from it, the length of chain links, and the sites and chains. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:Bt]{p.~\pageref*{def:Bt}}}\\[5pt]
+$\kappa$, $\chi_S$ & Number of sites other than the root and the indicator of $S$ on them. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:Y]{p.~\pageref*{def:Y}}}\\[5pt]
+$Y(t)$, $Y_0$, $Y_1$ & Grounded site Laplacian and its parts from network edges and chains. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:contract]{p.~\pageref*{def:contract}}}\\[5pt]
+$M_{kj}(B_t)$ & Moments of the core built from the network, extended to real $t>0$. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:contract]{p.~\pageref*{def:contract}}}\\[5pt]
+$v_t$, $v_*$, $\mathsf m$ & Maximizer, a limit point of it and the limiting maximum. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:limit]{p.~\pageref*{def:limit}}}\\[5pt]
+$\varphi$ & Function on the vertices of $G$ giving the values on the chains. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:phi]{p.~\pageref*{def:phi}}}\\[5pt]
+$\delta(t)$, $\adj$, $\Xi_{kj}$, $\beta$, $t^\beta$ & Site determinant, adjugate, cleared moment polynomial, order of vanishing of $\delta^j$ and its lowest power. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[def:delta]{p.~\pageref*{def:delta}}}\\[5pt]
+$\binom{\cdot}{\cdot}$ & Binomial coefficient. & \hyperref[sec:chains]{\S\ref*{sec:chains}} & \mbox{\hyperref[eq:triangle]{p.~\pageref*{eq:triangle}}}\\[5pt]
+$\Delta(z)$, $Z_{kl}(z)$, $l$ & Determinant of $\Lambda_z$, the cleared centered power sum and its exponent. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:centered]{p.~\pageref*{def:centered}}}\\[5pt]
+$e(T)$, $O(z^2)$ & Number of induced edges, and a remainder of order $z^2$. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:edges]{p.~\pageref*{def:edges}}}\\[5pt]
+$\psi_k$ & Polynomial selecting sets with no induced edge. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:psi]{p.~\pageref*{def:psi}}}\\[5pt]
+$[X^l]$, $[z^l]$ & Coefficient of the indicated power of $X$ or of $z$. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:psi]{p.~\pageref*{def:psi}}}\\[5pt]
+Circuit, constraint & Boolean circuit of a formula and the local conditions imposed on its variables. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:formula]{p.~\pageref*{def:formula}}}\\[5pt]
+$\mathcal C$, $\mathrm P^{\mathcal C}$, $\mathrm P^{\sP}$ & The comparison problem for maximum degree at most three, and polynomial time with an oracle for it or for counting. & \hyperref[sec:open]{\S\ref*{sec:open}} & \mbox{\hyperref[def:classC]{p.~\pageref*{def:classC}}}\\[5pt]
+$c$ & Number of constraints of a circuit. & \hyperref[sec:count]{\S\ref*{sec:count}} & \mbox{\hyperref[def:c]{p.~\pageref*{def:c}}}\\[5pt]
+\end{longtable}
+\end{document}
